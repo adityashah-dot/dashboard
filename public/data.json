@@ -1,0 +1,285 @@
+{
+"updated": "2026-12-12T14:57:00",
+"rows": [
+{
+"id": "STD-8FD7F718",
+"c": "Prashant",
+"u": "Vivekanand Global University Online",
+"f": 71880,
+"t": "2026-12-12T13:54:06",
+"b": "Meta"
+},
+{
+"id": "STD-929B0FCB",
+"c": "Divya Goyal",
+"u": "Shoolini University online",
+"f": 97750,
+"t": "2026-12-12T13:28:46",
+"b": "Meta"
+},
+{
+"id": "STD-1DD0D38D",
+"c": "Abhishek Kamat",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-11T16:09:16",
+"b": "Meta"
+},
+{
+"id": "STD-AE48282B",
+"c": "Abhishek Sikarwar",
+"u": "Sikkim Manipal University Online",
+"f": 25000,
+"t": "2026-12-11T14:15:48",
+"b": "Meta"
+},
+{
+"id": "STD-C0F5A66E",
+"c": "sanjay verma",
+"u": "Shoolini University online",
+"f": 97750,
+"t": "2026-12-11T12:52:42",
+"b": "Meta"
+},
+{
+"id": "STD-E495AA7B",
+"c": "Vartika Thakur",
+"u": "Amity University Online",
+"f": 204000,
+"t": "2026-12-11T12:02:20",
+"b": "Meta"
+},
+{
+"id": "STD-0B46C68A",
+"c": "Prashant",
+"u": "Sikkim Manipal University Online",
+"f": 54000,
+"t": "2026-12-10T14:19:44",
+"b": "Meta"
+},
+{
+"id": "STD-9F3F4E84",
+"c": "sanjay verma",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-10T09:33:38",
+"b": "Meta"
+},
+{
+"id": "STD-A131DF4D",
+"c": "Saurabh Ladhar",
+"u": "Uttaranchal University Online",
+"f": 102000,
+"t": "2026-12-09T20:15:33",
+"b": "Meta"
+},
+{
+"id": "STD-0D81486B",
+"c": "Deepanshi",
+"u": "Amity University Online",
+"f": 150500,
+"t": "2026-12-09T14:16:03",
+"b": "Meta"
+},
+{
+"id": "STD-EEFE60DE",
+"c": "Divya Goyal",
+"u": "Sikkim Manipal University Online",
+"f": 54000,
+"t": "2026-12-09T12:14:22",
+"b": "Meta"
+},
+{
+"id": "STD-2FD0374A",
+"c": "Tanya Singh",
+"u": "Amity University Online",
+"f": 98000,
+"t": "2026-12-08T18:11:41",
+"b": "Meta"
+},
+{
+"id": "STD-A6E2FF14",
+"c": "Rahul Kumar",
+"u": "Amity University Online",
+"f": 204000,
+"t": "2026-12-07T19:57:37",
+"b": "Meta"
+},
+{
+"id": "STD-7966A0D2",
+"c": "Divya Goyal",
+"u": "GLA University Online",
+"f": 93800,
+"t": "2026-12-07T18:14:19",
+"b": "Meta"
+},
+{
+"id": "STD-59CFB9CA",
+"c": "Divya Goyal",
+"u": "Amity University Online",
+"f": 171140,
+"t": "2026-12-07T13:33:32",
+"b": "Meta"
+},
+{
+"id": "STD-1EF498B6",
+"c": "Prerna Sharma",
+"u": "Amity University Online",
+"f": 159000,
+"t": "2026-12-07T10:44:13",
+"b": "Google"
+},
+{
+"id": "STD-2EAC0668",
+"c": "Abhishek Kamat",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-07T10:13:22",
+"b": "Meta"
+},
+{
+"id": "STD-47EB30EB",
+"c": "Abhishek Kamat",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-07T10:11:39",
+"b": "Meta"
+},
+{
+"id": "STD-D25DEA1B",
+"c": "Tanya Singh",
+"u": "Amity University Online",
+"f": 105000,
+"t": "2026-12-07T10:00:49",
+"b": "Meta"
+},
+{
+"id": "STD-15F70E47",
+"c": "Prerna Sharma",
+"u": "Manipal University Online",
+"f": 78200,
+"t": "2026-12-05T14:25:48",
+"b": "Google"
+},
+{
+"id": "STD-E536A043",
+"c": "Divya Goyal",
+"u": "Sikkim Manipal University Online",
+"f": 30000,
+"t": "2026-12-05T14:24:14",
+"b": "Meta"
+},
+{
+"id": "STD-EFF0B062",
+"c": "Saurabh Ladhar",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-04T20:24:50",
+"b": "Meta"
+},
+{
+"id": "STD-E5088C43",
+"c": "Saurabh Ladhar",
+"u": "Uttaranchal University Online",
+"f": 25900,
+"t": "2026-12-04T15:32:29",
+"b": "Meta"
+},
+{
+"id": "STD-D872A148",
+"c": "Jaikee Pal",
+"u": "GLA University Online",
+"f": 82915,
+"t": "2026-12-04T13:51:20",
+"b": "Meta"
+},
+{
+"id": "STD-8E13F971",
+"c": "Om Sharma",
+"u": "Shoolini University online",
+"f": 134300,
+"t": "2026-12-04T09:59:09",
+"b": "Meta"
+},
+{
+"id": "STD-DEE890F7",
+"c": "Prateek Chauhan",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-04T09:44:43",
+"b": "Meta"
+},
+{
+"id": "STD-FE6E9DCA",
+"c": "Abhishek Swami",
+"u": "Chandigarh University Online",
+"f": 43781,
+"t": "2026-12-04T09:40:55",
+"b": "Google"
+},
+{
+"id": "STD-DBAE607A",
+"c": "Swati Kumari",
+"u": "Amity University Online",
+"f": 171000,
+"t": "2026-12-03T19:22:51",
+"b": "Meta"
+},
+{
+"id": "STD-A6DE356F",
+"c": "sanjay verma",
+"u": "GLA University Online",
+"f": 104800,
+"t": "2026-12-03T15:58:47",
+"b": "Meta"
+},
+{
+"id": "STD-F8B987C2",
+"c": "Vikas",
+"u": "Amity University Online",
+"f": 57610,
+"t": "2026-12-02T15:45:32",
+"b": "Google"
+},
+{
+"id": "STD-EF4772E3",
+"c": "Vikas",
+"u": "Uttaranchal University Online",
+"f": 99600,
+"t": "2026-12-02T11:42:29",
+"b": "Meta"
+},
+{
+"id": "STD-D5DA55E4",
+"c": "Divya Goyal",
+"u": "GLA University Online",
+"f": 104800,
+"t": "2026-12-01T13:48:31",
+"b": "Meta"
+},
+{
+"id": "STD-BE027B4E",
+"c": "Abhishek Swami",
+"u": "Chandigarh University Online",
+"f": 175125,
+"t": "2026-12-01T11:35:53",
+"b": "Meta"
+},
+{
+"id": "STD-BC1F8E56",
+"c": "Saurabh Ladhar",
+"u": "Chandigarh University Online",
+"f": 175125,
+"t": "2026-12-01T10:17:55",
+"b": "Meta"
+},
+{
+"id": "STD-6C2D0402",
+"c": "sanjay verma",
+"u": "Uttaranchal University Online",
+"f": 61500,
+"t": "2026-12-01T09:45:57",
+"b": "Meta"
+}
+]
+}
