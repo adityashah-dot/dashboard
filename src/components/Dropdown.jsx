@@ -16,9 +16,7 @@ export function Dropdown({
 
   useEffect(() => {
     function handleOutside(e) {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false);
-      }
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     }
     function handleKey(e) {
       if (e.key === 'Escape') setOpen(false);
@@ -38,21 +36,21 @@ export function Dropdown({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`h-[38px] px-3.5 rounded-xl bg-white border text-[12.5px] font-semibold flex items-center justify-between gap-2.5 transition-all shadow-sm whitespace-nowrap ${
+        className={`h-[38px] px-3.5 rounded-xl bg-[#0F172A]/90 border text-[12.5px] font-semibold flex items-center justify-between gap-2.5 transition-all whitespace-nowrap ${
           open
-            ? 'border-[#00A6A6] ring-2 ring-[#00A6A6]/15 text-[#0F172A]'
-            : 'border-[#E2E8F0] hover:border-[#CBD5E1] text-[#334155]'
+            ? 'border-[#22D3EE] ring-2 ring-[#22D3EE]/20 text-white shadow-[0_0_16px_rgba(34,211,238,0.18)]'
+            : 'border-slate-700/70 hover:border-slate-500 text-slate-200'
         } ${buttonClassName}`}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
         <span className="flex items-center gap-2 min-w-0">
-          {Icon && <Icon className="w-3.5 h-3.5 text-[#00A6A6] shrink-0" />}
+          {Icon && <Icon className="w-3.5 h-3.5 text-[#22D3EE] shrink-0" />}
           <span className="truncate">{selected ? selected.label : placeholder}</span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#64748B] shrink-0 transition-transform duration-150 ${
-            open ? 'rotate-180 text-[#00A6A6]' : ''
+          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${
+            open ? 'rotate-180 text-[#22D3EE]' : ''
           }`}
         />
       </button>
@@ -60,7 +58,7 @@ export function Dropdown({
       {open && (
         <div
           role="listbox"
-          className={`absolute z-50 mt-1.5 min-w-[190px] w-max max-w-[280px] rounded-xl bg-white border border-[#E2E8F0] shadow-[0_12px_32px_rgba(15,23,42,0.12)] py-1.5 overflow-hidden ${
+          className={`absolute z-50 mt-1.5 min-w-[200px] w-max max-w-[280px] rounded-xl bg-[#0F172A] border border-slate-700/80 shadow-[0_16px_40px_rgba(2,6,23,0.75)] py-1.5 overflow-hidden backdrop-blur-xl ${
             align === 'left' ? 'left-0' : 'right-0'
           }`}
         >
@@ -79,19 +77,19 @@ export function Dropdown({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-[12.5px] flex items-center justify-between gap-3 transition-colors ${
                     isSelected
-                      ? 'bg-[#E6F7F7] text-[#0B5A56] font-semibold'
-                      : 'text-[#334155] hover:bg-[#F8FAFC] font-medium'
+                      ? 'bg-[#22D3EE]/15 text-[#22D3EE] font-semibold'
+                      : 'text-slate-200 hover:bg-slate-800/80 font-medium'
                   }`}
                 >
                   <span className="flex flex-col min-w-0">
                     <span className="truncate">{opt.label}</span>
                     {opt.sub && (
-                      <span className="text-[10.5px] text-[#64748B] font-normal truncate">
+                      <span className="text-[10.5px] text-slate-400 font-normal truncate">
                         {opt.sub}
                       </span>
                     )}
                   </span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#00A6A6] shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-[#22D3EE] shrink-0" />}
                 </button>
               );
             })}

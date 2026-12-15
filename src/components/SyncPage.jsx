@@ -8,7 +8,6 @@ import {
   RotateCcw,
   CheckCircle2,
   AlertCircle,
-  Link2,
   Clock,
   ArrowRight,
   Users,
@@ -17,20 +16,9 @@ import {
 import { REASSIGNMENTS, TEAM_OVERRIDES } from '../data/targets';
 import { downloadTargetTemplate, parseTargetWorkbook } from '../data/sheetParser';
 import { formatShortINR } from '../data/incentive';
-import { Dropdown } from './Dropdown';
-
-const INTERVAL_OPTIONS = [
-  { value: 30000, label: 'Every 30 seconds', sub: 'Fastest live updates' },
-  { value: 60000, label: 'Every 1 minute', sub: 'Frequent updates' },
-  { value: 300000, label: 'Every 5 minutes', sub: 'Recommended for office TV' },
-  { value: 600000, label: 'Every 10 minutes', sub: 'Balanced refresh rate' },
-  { value: 0, label: 'Manual only', sub: 'Update only when you click Sync' },
-];
 
 export function SyncPage({
-  dataSourceUrl,
   syncIntervalMs,
-  onUpdateSyncConfig,
   onRefresh,
   refreshing,
   nextRefreshSec,
@@ -42,9 +30,6 @@ export function SyncPage({
   onUpdateTargets,
   onResetTargets,
 }) {
-  const [apiUrlDraft, setApiUrlDraft] = useState(dataSourceUrl);
-  const [intervalDraft, setIntervalDraft] = useState(syncIntervalMs);
-  const [savedNotice, setSavedNotice] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [uploadState, setUploadState] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -64,10 +49,7 @@ export function SyncPage({
         });
         return;
       }
-      setPreview({
-        fileName: file.name,
-        ...parsed,
-      });
+      setPreview({ fileName: file.name, ...parsed });
     } catch {
       setUploadState({
         type: 'err',
@@ -106,13 +88,6 @@ export function SyncPage({
     setPreview(null);
   };
 
-  const handleSaveSync = (e) => {
-    e.preventDefault();
-    onUpdateSyncConfig({ apiUrl: apiUrlDraft, intervalMs: intervalDraft });
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2500);
-  };
-
   const intervalText =
     syncIntervalMs > 0
       ? `Every ${syncIntervalMs >= 60000 ? `${syncIntervalMs / 60000} min` : `${syncIntervalMs / 1000} sec`}`
@@ -127,11 +102,10 @@ export function SyncPage({
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">Data &amp; Sync</h1>
-          <p className="text-[13px] text-[#64748B] mt-0.5">
+          <h1 className="text-[22px] font-bold text-white tracking-tight">Data &amp; Sync</h1>
+          <p className="text-[13px] text-slate-400 mt-0.5">
             Upload your monthly or weekly target sheet and manage automatic CRM updates
           </p>
         </div>
@@ -139,67 +113,65 @@ export function SyncPage({
         <button
           type="button"
           onClick={onRefresh}
-          className="h-[38px] px-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#00A6A6] text-[#0F172A] text-[12.5px] font-semibold shadow-sm inline-flex items-center gap-2 self-start sm:self-auto transition-colors"
+          className="h-[38px] px-4 rounded-xl bg-[#0F172A] border border-slate-700 hover:border-[#22D3EE] text-white text-[12.5px] font-semibold inline-flex items-center gap-2 self-start sm:self-auto transition-colors"
         >
-          <RefreshCw className={`w-4 h-4 text-[#00A6A6] ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 text-[#22D3EE] ${refreshing ? 'animate-spin' : ''}`} />
           Sync Now
         </button>
       </div>
 
-      {/* 3 Status KPI Cards (matches Overview design system) */}
+      {/* Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="nexora-card nexora-card-hover px-5 py-4 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-full bg-[#00A6A6] text-white flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-full bg-[#22D3EE]/15 border border-[#22D3EE]/40 text-[#22D3EE] flex items-center justify-center shrink-0">
             <Database className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-[12px] font-medium text-[#64748B]">Live Admissions Feed</div>
-            <div className="text-[20px] font-bold text-[#0F172A] tabular-nums leading-tight mt-0.5">
+            <div className="text-[12px] font-medium text-slate-400">Live Admissions Feed</div>
+            <div className="text-[20px] font-bold text-white tabular-nums leading-tight mt-0.5">
               {rowCount} Records
             </div>
-            <div className="text-[11px] text-[#64748B] mt-0.5 truncate">
+            <div className="text-[11px] text-slate-400 mt-0.5 truncate">
               Updated {new Date(updated).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
             </div>
           </div>
         </div>
 
         <div className="nexora-card nexora-card-hover px-5 py-4 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-full bg-[#2B80D9] text-white flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-full bg-[#6366F1]/20 border border-[#6366F1]/45 text-[#A5B4FC] flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-[12px] font-medium text-[#64748B]">Auto-Sync Schedule</div>
-            <div className="text-[20px] font-bold text-[#0F172A] leading-tight mt-0.5">
-              {intervalText}
-            </div>
-            <div className="text-[11px] text-[#10B981] font-semibold mt-0.5 tabular-nums">
+            <div className="text-[12px] font-medium text-slate-400">Auto-Sync Schedule</div>
+            <div className="text-[20px] font-bold text-white leading-tight mt-0.5">{intervalText}</div>
+            <div className="text-[11px] text-emerald-400 font-semibold mt-0.5 tabular-nums">
               {syncIntervalMs > 0 ? `Next refresh in ${nextRefreshSec}s` : 'Click Sync Now anytime'}
             </div>
           </div>
         </div>
 
         <div className="nexora-card nexora-card-hover px-5 py-4 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-full bg-[#0B2D52] text-white flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-full bg-amber-500/15 border border-amber-500/35 text-[#FACC15] flex items-center justify-center shrink-0">
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-[12px] font-medium text-[#64748B]">Active Target Sheet</div>
-            <div className="text-[16px] font-bold text-[#0F172A] leading-tight mt-0.5 truncate">
-              {customTargetsMeta ? customTargetsMeta.fileName : 'Default December Sheet'}
+            <div className="text-[12px] font-medium text-slate-400">Active Target Sheet</div>
+            <div className="text-[16px] font-bold text-white leading-tight mt-0.5 truncate">
+              {customTargetsMeta ? customTargetsMeta.fileName : 'Live DB / December Sheet'}
             </div>
-            <div className="text-[11px] text-[#64748B] mt-0.5">
+            <div className="text-[11px] text-slate-400 mt-0.5">
               {activeCounsellorTargets.length} counsellors · {activeCollegeTargets.length} colleges
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Upload Card */}
+      {/* Upload Card */}
       <div className="nexora-card p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-[16px] font-bold text-[#0F172A]">Upload Target Sheet</h2>
-            <p className="text-[12.5px] text-[#64748B] mt-0.5">
+            <h2 className="text-[16px] font-bold text-white">Upload Target Sheet</h2>
+            <p className="text-[12.5px] text-slate-400 mt-0.5">
               Update everyone&apos;s monthly or weekly targets in seconds — no coding needed.
             </p>
           </div>
@@ -207,9 +179,9 @@ export function SyncPage({
             <button
               type="button"
               onClick={() => downloadTargetTemplate(activeCounsellorTargets, activeCollegeTargets)}
-              className="h-[36px] px-3.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#00A6A6] text-[#334155] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="h-[36px] px-3.5 rounded-xl bg-[#0B1222] border border-slate-700 hover:border-[#22D3EE] text-slate-200 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-[#00A6A6]" /> Download Template
+              <Download className="w-3.5 h-3.5 text-[#22D3EE]" /> Download Template
             </button>
             {customTargetsMeta && (
               <button
@@ -217,9 +189,9 @@ export function SyncPage({
                 onClick={() => {
                   onResetTargets();
                   setPreview(null);
-                  setUploadState({ type: 'ok', msg: 'Switched back to the default December target sheet.' });
+                  setUploadState({ type: 'ok', msg: 'Switched back to the default target sheet.' });
                 }}
-                className="h-[36px] px-3.5 rounded-xl bg-[#FEECEB] text-[#B42318] hover:bg-[#FBD8D6] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                className="h-[36px] px-3.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset Default
               </button>
@@ -227,7 +199,6 @@ export function SyncPage({
           </div>
         </div>
 
-        {/* 3 Easy Steps Strip */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {[
             { num: '1', title: 'Download Template', desc: 'Get the ready Excel format with current data' },
@@ -236,20 +207,19 @@ export function SyncPage({
           ].map((step) => (
             <div
               key={step.num}
-              className="rounded-xl bg-[#F8FAFC] border border-[#E6EBF1] px-4 py-3 flex items-start gap-3"
+              className="rounded-xl bg-[#0B1222] border border-slate-800 px-4 py-3 flex items-start gap-3"
             >
-              <span className="w-6 h-6 rounded-full bg-[#0A2239] text-white text-[11.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-6 h-6 rounded-full bg-[#22D3EE] text-slate-950 text-[11.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                 {step.num}
               </span>
               <div>
-                <div className="text-[12.5px] font-semibold text-[#0F172A]">{step.title}</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">{step.desc}</div>
+                <div className="text-[12.5px] font-semibold text-white">{step.title}</div>
+                <div className="text-[11px] text-slate-400 mt-0.5">{step.desc}</div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Drag & Drop Zone */}
         <div
           onClick={() => fileRef.current?.click()}
           onDragOver={(e) => {
@@ -260,8 +230,8 @@ export function SyncPage({
           onDrop={handleDrop}
           className={`cursor-pointer rounded-2xl border-2 border-dashed p-9 flex flex-col items-center justify-center text-center transition-all ${
             dragging
-              ? 'border-[#00A6A6] bg-[#E6F7F7]/70 scale-[1.005]'
-              : 'border-[#CBD5E1] hover:border-[#00A6A6] bg-[#F8FAFC] hover:bg-[#F1FBF9]'
+              ? 'border-[#22D3EE] bg-[#22D3EE]/10 scale-[1.005]'
+              : 'border-slate-700 hover:border-[#22D3EE]/70 bg-[#0B1222]/70 hover:bg-[#0B1222]'
           }`}
         >
           <input
@@ -271,39 +241,38 @@ export function SyncPage({
             onChange={handleFilePick}
             className="hidden"
           />
-          <div className="w-14 h-14 rounded-2xl bg-[#E6F7F7] text-[#00A6A6] flex items-center justify-center mb-3 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-[#22D3EE]/15 border border-[#22D3EE]/35 text-[#22D3EE] flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
             <Upload className="w-6 h-6" />
           </div>
-          <div className="text-[15px] font-bold text-[#0F172A]">
+          <div className="text-[15px] font-bold text-white">
             {dragging ? 'Drop your Excel sheet here' : 'Drag & drop your target sheet, or click to browse'}
           </div>
-          <div className="text-[12px] text-[#64748B] mt-1">
+          <div className="text-[12px] text-slate-400 mt-1">
             Supports Excel (<b>.xlsx</b>, <b>.xls</b>) and <b>.csv</b> files
           </div>
         </div>
 
-        {/* Preview Summary Card before Applying */}
         {preview && (
-          <div className="rounded-2xl border border-[#99E6E2] bg-[#F1FBF9] p-5 space-y-4">
+          <div className="rounded-2xl border border-[#22D3EE]/40 bg-[#22D3EE]/10 p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#00A6A6]">
+                <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#22D3EE]">
                   Preview Ready
                 </div>
-                <div className="text-[15px] font-bold text-[#0F172A] mt-0.5">{preview.fileName}</div>
+                <div className="text-[15px] font-bold text-white mt-0.5">{preview.fileName}</div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setPreview(null)}
-                  className="h-[36px] px-4 rounded-xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                  className="h-[36px] px-4 rounded-xl bg-slate-800 border border-slate-700 text-[12px] font-semibold text-slate-300 hover:bg-slate-700"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleApplyUpload}
-                  className="h-[36px] px-4 rounded-xl bg-[#00A6A6] hover:bg-[#028B9B] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 shadow-sm"
+                  className="h-[36px] px-4 rounded-xl bg-[#22D3EE] hover:bg-[#38E2FB] text-slate-950 text-[12px] font-bold inline-flex items-center gap-1.5 shadow-[0_0_16px_rgba(34,211,238,0.35)]"
                 >
                   Apply Targets Live <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -311,31 +280,31 @@ export function SyncPage({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-white border border-[#DCEFED] px-3.5 py-2.5">
-                <div className="text-[11px] text-[#64748B] flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-[#00A6A6]" /> Counsellors
+              <div className="rounded-xl bg-[#0B1222] border border-slate-800 px-3.5 py-2.5">
+                <div className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5 text-[#22D3EE]" /> Counsellors
                 </div>
-                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums mt-0.5">
+                <div className="text-[18px] font-bold text-white tabular-nums mt-0.5">
                   {preview.counsellorTargets ? preview.counsellorTargets.length : 0}
                 </div>
               </div>
-              <div className="rounded-xl bg-white border border-[#DCEFED] px-3.5 py-2.5">
-                <div className="text-[11px] text-[#64748B]">Adm Target</div>
-                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums mt-0.5">
+              <div className="rounded-xl bg-[#0B1222] border border-slate-800 px-3.5 py-2.5">
+                <div className="text-[11px] text-slate-400">Adm Target</div>
+                <div className="text-[18px] font-bold text-white tabular-nums mt-0.5">
                   {previewAdmSum}
                 </div>
               </div>
-              <div className="rounded-xl bg-white border border-[#DCEFED] px-3.5 py-2.5">
-                <div className="text-[11px] text-[#64748B]">Fee Target</div>
-                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums mt-0.5">
+              <div className="rounded-xl bg-[#0B1222] border border-slate-800 px-3.5 py-2.5">
+                <div className="text-[11px] text-slate-400">Fee Target</div>
+                <div className="text-[18px] font-bold text-white tabular-nums mt-0.5">
                   {previewFeeSum ? formatShortINR(previewFeeSum) : '—'}
                 </div>
               </div>
-              <div className="rounded-xl bg-white border border-[#DCEFED] px-3.5 py-2.5">
-                <div className="text-[11px] text-[#64748B] flex items-center gap-1">
-                  <GraduationCap className="w-3.5 h-3.5 text-[#2B80D9]" /> Colleges
+              <div className="rounded-xl bg-[#0B1222] border border-slate-800 px-3.5 py-2.5">
+                <div className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#A5B4FC]" /> Colleges
                 </div>
-                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums mt-0.5">
+                <div className="text-[18px] font-bold text-white tabular-nums mt-0.5">
                   {preview.collegeTargets ? preview.collegeTargets.length : 0}
                 </div>
               </div>
@@ -347,8 +316,8 @@ export function SyncPage({
           <div
             className={`rounded-xl px-4 py-3 text-[12.5px] font-medium flex items-center gap-2.5 ${
               uploadState.type === 'ok'
-                ? 'bg-[#E6F7F7] text-[#0B5A56] border border-[#CCF0EC]'
-                : 'bg-[#FEECEB] text-[#B42318] border border-[#FBBFB9]'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+                : 'bg-rose-500/15 text-rose-300 border border-rose-500/35'
             }`}
           >
             {uploadState.type === 'ok' ? (
@@ -361,87 +330,30 @@ export function SyncPage({
         )}
       </div>
 
-      {/* Bottom 2-Column Clean Settings */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Auto-Sync Settings */}
-        <form onSubmit={handleSaveSync} className="lg:col-span-7 nexora-card p-6 space-y-4">
+      {/* Active Adjustments */}
+      <div className="nexora-card p-6 space-y-4">
           <div>
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-[#2B80D9]" /> CRM Auto-Sync Settings
-            </h2>
-            <p className="text-[12px] text-[#64748B] mt-0.5">
-              Choose your live CRM link and how often the dashboard refreshes automatically.
-            </p>
-          </div>
-
-          <div className="space-y-3.5">
-            <div>
-              <label className="block text-[12px] font-semibold text-[#334155] mb-1.5">
-                Live Data Source Link
-              </label>
-              <input
-                type="text"
-                value={apiUrlDraft}
-                onChange={(e) => setApiUrlDraft(e.target.value)}
-                placeholder="/data.json or https://your-crm-api/leaderboard"
-                className="w-full h-[40px] px-3.5 rounded-xl border border-[#CBD5E1] text-[13px] font-mono text-[#0F172A] focus:outline-none focus:border-[#00A6A6] focus:ring-2 focus:ring-[#00A6A6]/15"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-              <div>
-                <label className="block text-[12px] font-semibold text-[#334155] mb-1.5">
-                  Refresh Frequency
-                </label>
-                <Dropdown
-                  value={intervalDraft}
-                  onChange={setIntervalDraft}
-                  options={INTERVAL_OPTIONS}
-                  className="w-full"
-                  buttonClassName="w-full h-[40px]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="h-[40px] px-5 rounded-xl bg-[#0A2239] hover:bg-[#0D4F63] text-white text-[13px] font-semibold transition-colors shadow-sm"
-              >
-                Save &amp; Sync Now
-              </button>
-            </div>
-
-            {savedNotice && (
-              <div className="text-[12px] font-semibold text-[#10B981] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" /> Sync settings saved and refreshed!
-              </div>
-            )}
-          </div>
-        </form>
-
-        {/* Active Adjustments */}
-        <div className="lg:col-span-5 nexora-card p-6 space-y-4">
-          <div>
-            <h2 className="text-[15.5px] font-bold text-[#0F172A]">Active Adjustments</h2>
-            <p className="text-[12px] text-[#64748B] mt-0.5">
+            <h2 className="text-[15.5px] font-bold text-white">Active Adjustments</h2>
+            <p className="text-[12px] text-slate-400 mt-0.5">
               Automatic overrides currently applied to incoming records.
             </p>
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-xl bg-[#F8FAFC] border border-[#E6EBF1] p-3.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-2">
+            <div className="rounded-xl bg-[#0B1222] border border-slate-800 p-3.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                 Reassigned Admissions
               </div>
               {Object.entries(REASSIGNMENTS).map(([id, target]) => (
                 <div key={id} className="flex items-center justify-between text-[12.5px] py-0.5">
-                  <span className="font-mono text-[#475569]">{id}</span>
-                  <span className="font-semibold text-[#00A6A6]">→ {target}</span>
+                  <span className="font-mono text-slate-400">{id}</span>
+                  <span className="font-semibold text-[#22D3EE]">→ {target}</span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-xl bg-[#F8FAFC] border border-[#E6EBF1] p-3.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-2">
+            <div className="rounded-xl bg-[#0B1222] border border-slate-800 p-3.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                 Team Mappings
               </div>
               {Object.entries(TEAM_OVERRIDES).map(([name, team]) => (
@@ -449,14 +361,13 @@ export function SyncPage({
                   key={name}
                   className="flex items-center justify-between text-[12.5px] py-0.5 capitalize"
                 >
-                  <span className="text-[#475569]">{name}</span>
-                  <span className="font-semibold text-[#0B2D52]">→ Team {team}</span>
+                  <span className="text-slate-300">{name}</span>
+                  <span className="font-semibold text-[#A5B4FC]">→ Team {team}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { COLLEGE_TARGETS, COUNSELLOR_TARGETS, REASSIGNMENTS, TEAM_OVERRIDES } from './targets';
 import { calculateIncentive, formatShortINR, getInitials, LEVEL_META, MIN_ADMISSIONS_FOR_INCENTIVE, normText } from './incentive';
 
-const DEFAULT_REFRESH_MS = 5 * 60 * 1000; // 5 minutes
-const DEFAULT_DATA_URL = import.meta.env.VITE_LEADERBOARD_API_URL || '/data.json';
+const DEFAULT_REFRESH_MS = 60 * 1000; // 1 minute real-time polling
+const DEFAULT_DATA_URL = import.meta.env.VITE_LEADERBOARD_API_URL || '/api/leaderboard';
+const FALLBACK_DATA_URL = '/data.json';
+const TARGETS_API_URL = '/api/targets';
 
 const TARGETS_KEY = 'degreefyd_custom_targets_v1';
 const SYNC_CFG_KEY = 'degreefyd_sync_cfg_v1';
@@ -93,8 +95,10 @@ function computeDashboard(payload, activeCounsellorTargets, activeCollegeTargets
     admissions: 0,
     googleAdm: 0,
     metaAdm: 0,
-    googleFee: 0,
-    metaFee: 0,
+    googleDeposit: 0,
+    metaDeposit: 0,
+    googleNetFee: 0,
+    metaNetFee: 0,
     weekAdm: 0,
     days: new Set(),
     dailyCounts: Array(currentDay).fill(0),
@@ -149,8 +153,10 @@ function computeDashboard(payload, activeCounsellorTargets, activeCollegeTargets
           admissions: 0,
           googleAdm: 0,
           metaAdm: 0,
-          googleFee: 0,
-          metaFee: 0,
+          googleDeposit: 0,
+          metaDeposit: 0,
+          googleNetFee: 0,
+          metaNetFee: 0,
           weekAdm: 0,
           days: new Set(),
           dailyCounts: Array(currentDay).fill(0),
@@ -160,21 +166,24 @@ function computeDashboard(payload, activeCounsellorTargets, activeCollegeTargets
     }
 
     const p = working[idx];
-    const fee = Number(r.f) || 0;
+    const netFee = Number(r.f) || 0; // student_finances.total_variable (final amount after all deductions)
+    const deposit = r.deposit !== undefined ? Number(r.deposit) || 0 : netFee; // students.deposit_amount
     const d = new Date(r.t);
     const isGoogle = r.b === 'Google';
 
     p.admissions++;
     if (isGoogle) {
       p.googleAdm++;
-      p.googleFee += fee;
+      p.googleDeposit += deposit;
+      p.googleNetFee += netFee;
       totalGoogleAdm++;
-      totalGoogleFee += fee;
+      totalGoogleFee += deposit;
     } else {
       p.metaAdm++;
-      p.metaFee += fee;
+      p.metaDeposit += deposit;
+      p.metaNetFee += netFee;
       totalMetaAdm++;
-      totalMetaFee += fee;
+      totalMetaFee += deposit;
     }
 
     p.days.add(dayKey(d));
@@ -183,7 +192,7 @@ function computeDashboard(payload, activeCounsellorTargets, activeCollegeTargets
       if (dNum >= 1 && dNum <= currentDay) {
         p.dailyCounts[dNum - 1]++;
         dailyTotals[dNum - 1].count++;
-        dailyTotals[dNum - 1].fee += fee;
+        dailyTotals[dNum - 1].fee += deposit;
       }
       const wk = Math.min(4, Math.floor((dNum - 1) / 7));
       weeklyAchieved[wk]++;
@@ -195,14 +204,15 @@ function computeDashboard(payload, activeCounsellorTargets, activeCollegeTargets
     const colIdx = matchCollegeIndex(r.u, activeCollegeTargets);
     if (colIdx >= 0) {
       collegeAgg[colIdx].decAchieved++;
-      collegeAgg[colIdx].decFee += fee;
+      collegeAgg[colIdx].decFee += deposit;
     }
   }
 
   const counsellors = working.map((p) => {
-    const calc = calculateIncentive(p.admissions, p.googleFee, p.metaFee);
+    const calc = calculateIncentive(p.admissions, p.googleNetFee, p.metaNetFee);
+    const totalDeposit = p.googleDeposit + p.metaDeposit;
     const admPct = p.admTarget ? Math.round((p.admissions / p.admTarget) * 100) : 0;
-    const revPct = p.revTarget ? Math.round((calc.totalFee / p.revTarget) * 100) : 0;
+    const revPct = p.revTarget ? Math.round((totalDeposit / p.revTarget) * 100) : 0;
     const weekPct = p.weekTarget ? Math.round((p.weekAdm / p.weekTarget) * 100) : 0;
     const levelIndex =
       p.admTarget && p.admissions >= p.admTarget
@@ -246,9 +256,10 @@ function computeDashboard(payload, activeCounsellorTargets, activeCollegeTargets
       admissions: p.admissions,
       googleAdm: p.googleAdm,
       metaAdm: p.metaAdm,
-      googleFee: p.googleFee,
-      metaFee: p.metaFee,
-      totalFee: calc.totalFee,
+      googleFee: p.googleNetFee,
+      metaFee: p.metaNetFee,
+      totalFee: totalDeposit,
+      netFee: calc.totalFee,
       weekAdm: p.weekAdm,
       admPct,
       revPct,
@@ -352,23 +363,52 @@ export function useLeaderboardData() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [customTargets, setCustomTargets] = useState(readStoredTargets);
+  const [liveTargets, setLiveTargets] = useState(null);
   const [syncCfg, setSyncCfg] = useState(readStoredSyncCfg);
   const [nextRefreshSec, setNextRefreshSec] = useState(
     Math.round((syncCfg.intervalMs || DEFAULT_REFRESH_MS) / 1000)
   );
 
-  const activeCounsellorTargets = customTargets?.counsellorTargets || COUNSELLOR_TARGETS;
-  const activeCollegeTargets = customTargets?.collegeTargets || COLLEGE_TARGETS;
+  const activeCounsellorTargets =
+    customTargets?.counsellorTargets || liveTargets?.counsellorTargets || COUNSELLOR_TARGETS;
+  const activeCollegeTargets =
+    customTargets?.collegeTargets || liveTargets?.collegeTargets || COLLEGE_TARGETS;
+
+  const fetchJsonWithFallback = async (url, fallbackUrl) => {
+    const sep = url.includes('?') ? '&' : '?';
+    try {
+      const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return { json: await res.json(), usedUrl: url };
+    } catch (err) {
+      if (!fallbackUrl || fallbackUrl === url) throw err;
+      const fSep = fallbackUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${fallbackUrl}${fSep}_t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return { json: await res.json(), usedUrl: fallbackUrl };
+    }
+  };
 
   const fetchData = useCallback(
     async (isManual = false, overrideUrl = null) => {
       const targetUrl = overrideUrl || syncCfg.apiUrl || DEFAULT_DATA_URL;
       if (isManual) setRefreshing(true);
       try {
-        const sep = targetUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${targetUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        const [{ json }] = await Promise.all([
+          fetchJsonWithFallback(targetUrl, FALLBACK_DATA_URL),
+          fetch(TARGETS_API_URL, { cache: 'no-store' })
+            .then(async (r) => {
+              const ct = r.headers.get('content-type') || '';
+              if (r.ok && ct.includes('application/json')) {
+                const tJson = await r.json();
+                if (Array.isArray(tJson.counsellorTargets)) setLiveTargets(tJson);
+              }
+            })
+            .catch(() => {}),
+        ]);
         setPayload(json);
         setError(null);
         setNextRefreshSec(syncCfg.intervalMs > 0 ? Math.round(syncCfg.intervalMs / 1000) : 0);
@@ -384,9 +424,14 @@ export function useLeaderboardData() {
 
   useEffect(() => {
     fetchData(false);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchData(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     if (!syncCfg.intervalMs || syncCfg.intervalMs <= 0) {
       setNextRefreshSec(0);
-      return undefined;
+      return () => document.removeEventListener('visibilitychange', onVisible);
     }
     const poll = setInterval(() => fetchData(false), syncCfg.intervalMs);
     const tick = setInterval(
@@ -397,6 +442,7 @@ export function useLeaderboardData() {
       1000
     );
     return () => {
+      document.removeEventListener('visibilitychange', onVisible);
       clearInterval(poll);
       clearInterval(tick);
     };

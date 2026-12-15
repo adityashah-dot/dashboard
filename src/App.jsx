@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, RefreshCw, AlertCircle, GraduationCap } from 'lucide-react';
+import { X, RefreshCw, AlertCircle, GraduationCap, LogOut } from 'lucide-react';
 import { useLeaderboardData } from './data/useLeaderboardData';
 import { LoginPage } from './components/LoginPage';
 import { Sidebar } from './components/Sidebar';
@@ -56,7 +56,7 @@ export function App() {
   });
   const [search, setSearch] = useState('');
   const [teamFilter, setTeamFilter] = useState('All');
-  const [tvMode, setTvMode] = useState(false);
+  const [tvMode, setTvMode] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [calcPrefill, setCalcPrefill] = useState(null);
 
@@ -68,7 +68,7 @@ export function App() {
       // ignore storage errors
     }
     setPage(account.role === 'admin' ? 'overview' : 'leaderboard');
-    setTvMode(false);
+    setTvMode(true);
     setTeamFilter('All');
     setSearch('');
   };
@@ -117,9 +117,9 @@ export function App() {
 
   if (loading && !data) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
-        <div className="nexora-card p-8 flex items-center gap-3 text-[#0A2239]">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#00A6A6]" />
+      <div className="min-h-screen bg-[#070B14] flex items-center justify-center">
+        <div className="nexora-card p-8 flex items-center gap-3 text-white">
+          <RefreshCw className="w-5 h-5 animate-spin text-[#22D3EE]" />
           <span className="text-[14px] font-semibold">Loading DegreeFyd Leaderboard…</span>
         </div>
       </div>
@@ -128,14 +128,14 @@ export function App() {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#070B14] flex items-center justify-center p-4">
         <div className="nexora-card p-8 max-w-md text-center space-y-3">
-          <AlertCircle className="w-8 h-8 text-[#F25C4D] mx-auto" />
-          <div className="text-[16px] font-bold text-[#0F172A]">Could not load leaderboard data</div>
-          <p className="text-[13px] text-[#64748B]">{error || 'Unknown error'}</p>
+          <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
+          <div className="text-[16px] font-bold text-white">Could not load leaderboard data</div>
+          <p className="text-[13px] text-slate-400">{error || 'Unknown error'}</p>
           <button
             onClick={refresh}
-            className="px-4 py-2 rounded-lg bg-[#00A6A6] text-white text-[13px] font-semibold hover:bg-[#028B9B]"
+            className="px-4 py-2 rounded-lg bg-[#22D3EE] text-slate-950 text-[13px] font-bold hover:bg-[#38E2FB]"
           >
             Retry
           </button>
@@ -174,6 +174,7 @@ export function App() {
       {safePage === 'leaderboard' && (
         <LeaderboardPage
           data={data}
+          user={user}
           search={search}
           teamFilter={teamFilter}
           onTeamFilterChange={setTeamFilter}
@@ -214,15 +215,15 @@ export function App() {
   // Monitor / Fullscreen View: hides sidebar & search for ANY page
   if (tvMode) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] p-4 lg:p-6">
+      <div className="min-h-screen bg-[#070B14] p-4 lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#00B4AD] to-[#028B9B] flex items-center justify-center text-white">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#22D3EE] to-[#6366F1] flex items-center justify-center text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.35)]">
               <GraduationCap className="w-[18px] h-[18px]" />
             </div>
             <div>
-              <span className="text-[15px] font-bold text-[#0A2239]">DegreeFyd Online</span>
-              <span className="ml-2 text-[12px] font-medium text-[#64748B]">
+              <span className="text-[15px] font-bold text-white">DegreeFyd Online</span>
+              <span className="ml-2 text-[12px] font-medium text-slate-400">
                 Monitor View · {PAGE_LABELS[safePage]} · {updatedLabel}
               </span>
             </div>
@@ -230,15 +231,15 @@ export function App() {
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Compact page pills so user can switch pages while sidebar is tucked away */}
-            <div className="hidden md:flex items-center gap-1 bg-white border border-[#E2E8F0] rounded-lg p-1 shadow-sm">
+            <div className="hidden md:flex items-center gap-1 bg-[#0F172A] border border-slate-700/70 rounded-xl p-1">
               {allowedPages.map((p) => (
                 <button
                   key={p}
                   onClick={() => handleNavigate(p)}
-                  className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg text-[11.5px] font-semibold transition-colors ${
                     safePage === p
-                      ? 'bg-[#0A2239] text-white'
-                      : 'text-[#475569] hover:bg-[#F1F5F9]'
+                      ? 'bg-[#22D3EE] text-slate-950'
+                      : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
                   {PAGE_LABELS[p]}
@@ -247,10 +248,26 @@ export function App() {
             </div>
 
             <button
-              onClick={() => setTvMode(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] shadow-sm text-[12px] font-semibold text-[#334155] hover:bg-[#F1F5F9]"
+              onClick={refresh}
+              title="Refresh data now"
+              className="p-2 rounded-xl bg-[#0F172A] border border-slate-700 text-slate-300 hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors"
             >
-              <X className="w-3.5 h-3.5" /> Exit Monitor View
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#22D3EE]' : ''}`} />
+            </button>
+
+            <button
+              onClick={() => setTvMode(false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] border border-slate-700 text-[12px] font-semibold text-slate-200 hover:border-[#22D3EE]"
+            >
+              <X className="w-3.5 h-3.5" /> Show Sidebar
+            </button>
+
+            <button
+              onClick={handleLogout}
+              title="Sign Out / Switch Role"
+              className="p-2 rounded-xl bg-[#0F172A] border border-slate-700 text-slate-400 hover:text-rose-400 hover:border-rose-500/50 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -260,7 +277,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F5F7FA]">
+    <div className="min-h-screen flex bg-[#070B14]">
       <Sidebar
         active={safePage}
         role={user.role}
@@ -287,6 +304,8 @@ export function App() {
           onToggleTV={handleToggleTV}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           recentCount={data.rawRows.length}
+          recentRows={data.rawRows.slice(0, 8)}
+          onNavigate={handleNavigate}
           user={user}
           onLogout={handleLogout}
         />
