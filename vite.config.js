@@ -27,7 +27,9 @@ function localApiPlugin() {
         }
         try {
           const fileName = urlPath === '/api/leaderboard' ? 'leaderboard.js' : 'targets.js';
-          const modUrl = pathToFileURL(path.resolve(process.cwd(), 'api', fileName)).href;
+          const filePath = path.resolve(process.cwd(), 'api', fileName);
+          const mtime = fs.statSync(filePath).mtimeMs;
+          const modUrl = `${pathToFileURL(filePath).href}?t=${mtime}`;
           const { default: handler } = await import(modUrl);
           const url = new URL(req.url, 'http://localhost');
           const fakeReq = {

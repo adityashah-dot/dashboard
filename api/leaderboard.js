@@ -5,6 +5,7 @@ const CRM_DB = process.env.CRM_DB_NAME || 'degreefyd_crm';
 const CRM_ADMISSIONS_SQL = `
   SELECT
     s.id AS id,
+    COALESCE(NULLIF(trim(s.name), ''), s.id) AS "studentName",
     trim(s.assigned_sales_team_counsellor) AS c,
     COALESCE(NULLIF(trim(s.university), ''), 'Unknown University') AS u,
     COALESCE(sf.total_variable, 0)::float AS f,
@@ -13,6 +14,10 @@ const CRM_ADMISSIONS_SQL = `
     COALESCE(sf.payment_mode, s.payment_mode, '—') AS "paymentMode",
     COALESCE(sf.subvention_deducted, 0)::float AS "subventionDeducted",
     COALESCE(sf.tds_deducted, 0)::float AS "tdsDeducted",
+    COALESCE(sf.current_status, '—') AS "financeStatus",
+    COALESCE(s.is_clashed, false) AS "isClashed",
+    COALESCE(s.lms_credentials_shared, false) AS "lmsShared",
+    COALESCE(s.classes_started, false) AS "classesStarted",
     to_char(
       COALESCE(s.admission_taken_date, s.created_at) AT TIME ZONE 'Asia/Kolkata',
       'YYYY-MM-DD"T"HH24:MI:SS'

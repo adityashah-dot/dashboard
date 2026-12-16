@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Flame, Star, Calculator, UserCheck, Target, TrendingUp, Lock } from 'lucide-react';
-import { formatINR, formatShortINR, LEVEL_META } from '../data/incentive';
+import { Flame, Star, Calculator, UserCheck, Target, TrendingUp, Lock, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { formatINR, formatShortINR, LEVEL_META, normText } from '../data/incentive';
 import { Avatar, MiniProgressRing, Sparkline } from './Charts';
 import { Dropdown } from './Dropdown';
 import { ThreeBackdrop } from './ThreeBackdrop';
@@ -21,6 +21,7 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
   const [sort, setSort] = useState('adm');
   const [levelFilter, setLevelFilter] = useState(null);
   const [quickFilter, setQuickFilter] = useState('all');
+  const [showMyStatus, setShowMyStatus] = useState(false);
   const [myName, setMyName] = useState(() => {
     try {
       return localStorage.getItem(MY_COUNSELLOR_KEY) || '';
@@ -68,6 +69,19 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     return Math.max(1, daysInMonth - now.getDate() + 1);
   }, []);
+
+  const myRows = useMemo(() => {
+    if (!selectedMe || !data.rawRows?.length) return [];
+    const meKey = normText(selectedMe.name);
+    return data.rawRows.filter((r) => {
+      const rk = normText(r.c);
+      return rk === meKey || rk.startsWith(meKey + ' ') || meKey.startsWith(rk + ' ');
+    });
+  }, [data.rawRows, selectedMe]);
+
+  const myClashedCount = useMemo(() => myRows.filter((r) => r.isClashed).length, [myRows]);
+  const myLmsCount = useMemo(() => myRows.filter((r) => r.lmsShared).length, [myRows]);
+  const myClassesCount = useMemo(() => myRows.filter((r) => r.classesStarted).length, [myRows]);
 
   const teams = useMemo(() => {
     const set = new Set(data.counsellors.map((c) => c.supervisor));
@@ -163,78 +177,212 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
 
       {/* Pinned My Snapshot Strip for Counsellor View */}
       {selectedMe && (
-        <div className="rounded-2xl bg-[#0B1222]/90 border border-[#22D3EE]/30 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-[0_0_24px_rgba(34,211,238,0.08)]">
-          <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <div className="flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-wider text-[#22D3EE]">
-              <UserCheck className="w-4 h-4" />
-              <span>My Snapshot</span>
+        <div className="rounded-2xl bg-[#0B1222]/90 border border-[#22D3EE]/30 px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3 shadow-[0_0_24px_rgba(34,211,238,0.08)]">
+          <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#22D3EE] shrink-0">
+              <UserCheck className="w-3.5 h-3.5" />
+              <span>Me</span>
             </div>
             <Dropdown
               value={selectedMe.name}
               onChange={handleSelectMe}
               options={counsellorOptions}
-              buttonClassName="h-[36px] min-w-[200px]"
+              buttonClassName="h-[34px] min-w-[165px]"
             />
-            <span className="px-2.5 py-1 rounded-full text-[11.5px] font-bold bg-[#6366F1]/20 text-[#A5B4FC] border border-[#6366F1]/35 tabular-nums">
-              {myRank > 0 ? `Rank #${myRank} of ${data.rankedCounsellors.length}` : 'Unranked'}
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#6366F1]/20 text-[#A5B4FC] border border-[#6366F1]/35 tabular-nums whitespace-nowrap">
+              {myRank > 0 ? `#${myRank}/${data.rankedCounsellors.length}` : 'Unranked'}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            <div className="tabular-nums">
-              <div className="text-[10.5px] text-slate-400 uppercase tracking-wider">Admissions</div>
-              <div className="text-[14px] font-bold text-white">
+          <div className="flex flex-wrap xl:flex-nowrap items-center gap-3 xl:gap-3.5">
+            <div className="tabular-nums whitespace-nowrap">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider">Admissions</div>
+              <div className="text-[13px] font-bold text-white">
                 {selectedMe.admissions}
-                {selectedMe.admTarget > 0 ? ` / ${selectedMe.admTarget}` : ''}{' '}
-                <span className="text-[#22D3EE] text-[12px]">
+                {selectedMe.admTarget > 0 ? `/${selectedMe.admTarget}` : ''}{' '}
+                <span className="text-[#22D3EE] text-[11.5px]">
                   {selectedMe.admTarget > 0 ? `(${selectedMe.admPct}%)` : ''}
                 </span>
               </div>
             </div>
 
-            <div className="h-7 w-px bg-slate-800 hidden sm:block" />
+            <div className="h-6 w-px bg-slate-800 hidden sm:block" />
 
-            <div className="tabular-nums">
-              <div className="text-[10.5px] text-slate-400 uppercase tracking-wider">Net Fee · Slab</div>
-              <div className="text-[14px] font-bold text-white">
+            <div className="tabular-nums whitespace-nowrap">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider">Net Fee</div>
+              <div className="text-[13px] font-bold text-white">
                 {formatShortINR(selectedMe.netFee)}{' '}
-                <span className="text-[11.5px] font-semibold text-slate-300">· {selectedMe.slab.label}</span>
+                <span className="text-[11px] font-semibold text-slate-400">· {selectedMe.slab.label}</span>
               </div>
             </div>
 
-            <div className="h-7 w-px bg-slate-800 hidden sm:block" />
+            <div className="h-6 w-px bg-slate-800 hidden sm:block" />
 
-            <div className="tabular-nums">
-              <div className="text-[10.5px] text-slate-400 uppercase tracking-wider">Est. Incentive</div>
-              <div className="text-[14px] font-bold text-[#FACC15]">
+            <div className="tabular-nums whitespace-nowrap">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider">Incentive</div>
+              <div className="text-[13px] font-bold text-[#FACC15]">
                 {formatINR(selectedMe.incentive)}{' '}
-                <span className="text-[11px] font-medium text-slate-300">· {selectedMe.nudge}</span>
+                <span className="text-[11px] font-medium text-slate-400">· {selectedMe.nudge}</span>
               </div>
             </div>
 
-            <div className="h-7 w-px bg-slate-800 hidden sm:block" />
+            <div className="h-6 w-px bg-slate-800 hidden sm:block" />
 
-            <div className="tabular-nums">
-              <div className="text-[10.5px] text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <Target className="w-3 h-3 text-emerald-400" /> Daily Pace
+            <div className="tabular-nums whitespace-nowrap">
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                <Target className="w-3 h-3 text-emerald-400" /> Pace
               </div>
-              <div className="text-[13px] font-semibold text-emerald-300">
+              <div className="text-[12.5px] font-semibold text-emerald-300">
                 {selectedMe.admTarget > selectedMe.admissions
-                  ? `${((selectedMe.admTarget - selectedMe.admissions) / remainingDays).toFixed(1)} adm/day`
+                  ? `${((selectedMe.admTarget - selectedMe.admissions) / remainingDays).toFixed(1)}/day`
                   : selectedMe.admTarget > 0
-                  ? 'Target Hit!'
+                  ? 'Hit!'
                   : '—'}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onPrefillCalc(selectedMe)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#22D3EE] hover:bg-[#38E2FB] text-slate-950 text-[12px] font-bold shadow-[0_0_16px_rgba(34,211,238,0.35)] transition-colors"
-            >
-              <TrendingUp className="w-3.5 h-3.5" /> Simulate +1 Adm
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowMyStatus((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11.5px] font-semibold transition-colors whitespace-nowrap"
+              >
+                <span>Status ({myRows.length})</span>
+                {myClashedCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold">
+                    {myClashedCount} Clash
+                  </span>
+                )}
+                {showMyStatus ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onPrefillCalc(selectedMe)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#22D3EE] hover:bg-[#38E2FB] text-slate-950 text-[11.5px] font-bold shadow-[0_0_16px_rgba(34,211,238,0.35)] transition-colors whitespace-nowrap"
+              >
+                <TrendingUp className="w-3.5 h-3.5" /> +1 Adm
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {/* Scoped My Admissions: Clashed & LMS Onboarding Status */}
+      {selectedMe && showMyStatus && (
+        <div className="nexora-card p-4 space-y-3 border border-[#22D3EE]/25">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-[14px] font-bold text-white">
+                {selectedMe.name} · Admissions &amp; Onboarding Status
+              </h3>
+              <p className="text-[11.5px] text-slate-400">
+                Live CRM check for lead clash, LMS credentials &amp; class start — no need to ping ops/tech.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span
+                className={`px-2.5 py-1 rounded-full border ${
+                  myClashedCount > 0
+                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                }`}
+              >
+                {myClashedCount > 0 ? `${myClashedCount} Clashed` : '0 Clashed'}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#22D3EE]/10 text-[#22D3EE] border border-[#22D3EE]/30">
+                LMS Shared: {myLmsCount} / {myRows.length}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#6366F1]/15 text-[#A5B4FC] border border-[#6366F1]/30">
+                Classes Started: {myClassesCount} / {myRows.length}
+              </span>
+            </div>
+          </div>
+
+          {myRows.length === 0 ? (
+            <div className="text-[12.5px] text-slate-400 py-3">
+              No admissions recorded for {selectedMe.name} this month yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[680px] text-[12px]">
+                <thead>
+                  <tr className="border-b border-slate-800 text-[10.5px] uppercase tracking-wider text-slate-400">
+                    <th className="py-2 pr-3">Student</th>
+                    <th className="py-2 px-3">University</th>
+                    <th className="py-2 px-3">Mode</th>
+                    <th className="py-2 px-3">Finance Status</th>
+                    <th className="py-2 pl-3 text-right">Clash &amp; LMS</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {myRows.map((r) => (
+                    <tr key={r.id} className="hover:bg-slate-800/35">
+                      <td className="py-2 pr-3">
+                        <div className="font-semibold text-white">{r.studentName || r.id}</div>
+                        <div className="font-mono text-[10.5px] text-slate-500">{r.id}</div>
+                      </td>
+                      <td className="py-2 px-3 text-slate-300 max-w-[200px] truncate">{r.u}</td>
+                      <td className="py-2 px-3">
+                        <span className="text-slate-200">{r.paymentMode || 'Self'}</span>
+                        <span className="text-slate-500 text-[10.5px]"> · {r.b}</span>
+                      </td>
+                      <td className="py-2 px-3">
+                        {(() => {
+                          const raw = String(r.financeStatus || '');
+                          const lower = raw.toLowerCase();
+                          const simple = lower.includes('refund')
+                            ? 'Refunded'
+                            : lower.includes('ready')
+                            ? 'Approved'
+                            : lower.includes('to be')
+                            ? 'Pending'
+                            : raw || '—';
+                          return (
+                            <span
+                              title={raw || undefined}
+                              className={`inline-block px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${
+                                lower.includes('refund')
+                                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                                  : lower.includes('ready')
+                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                  : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                              }`}
+                            >
+                              {simple}
+                            </span>
+                          );
+                        })()}
+                      </td>
+                      <td className="py-2 pl-3 text-right">
+                        <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                          {r.isClashed ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
+                              <AlertTriangle className="w-3 h-3" /> Clashed
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                              Clear
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${
+                              r.lmsShared
+                                ? 'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/30'
+                                : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                            }`}
+                          >
+                            {r.lmsShared ? <CheckCircle2 className="w-3 h-3" /> : null}
+                            {r.lmsShared ? 'LMS Shared' : 'LMS Pending'}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
