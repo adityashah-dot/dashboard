@@ -85,29 +85,30 @@ export function FeedPage({ data, search }) {
                 const subvention = Number(r.subventionDeducted) || 0;
                 const tds = Number(r.tdsDeducted) || 0;
                 const isEmi = String(r.paymentMode || '').toLowerCase() === 'emi';
+                const isFlagged = r.studentStatus === 'Refunded' || r.studentStatus === 'Cancelled';
 
                 return (
-                  <tr key={r.id} className="hover:bg-slate-800/45 transition-colors">
+                  <tr
+                    key={r.id}
+                    className={`hover:bg-slate-800/45 transition-colors ${
+                      isFlagged ? 'bg-rose-500/5' : ''
+                    }`}
+                  >
                     <td className="py-3 px-4">
                       <div className="font-mono text-[11.5px] text-slate-300">{r.id}</div>
-                      <div className="flex items-center gap-1 mt-1 flex-wrap">
-                        {r.isClashed && (
-                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
-                            Clashed
-                          </span>
-                        )}
-                        {r.lmsShared !== undefined && (
-                          <span
-                            className={`px-1.5 py-0.2 rounded text-[9.5px] font-semibold border ${
-                              r.lmsShared
-                                ? 'bg-[#22D3EE]/10 text-[#22D3EE] border-[#22D3EE]/30'
-                                : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                            }`}
-                          >
-                            {r.lmsShared ? 'LMS Shared' : 'LMS Pending'}
-                          </span>
-                        )}
-                      </div>
+                      {r.studentStatus && r.studentStatus !== '—' && (
+                        <span
+                          className={`inline-block mt-1 px-2 py-0.2 rounded-full text-[9.5px] font-semibold border ${
+                            r.studentStatus === 'Refunded' || r.studentStatus === 'Cancelled'
+                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                              : r.studentStatus === 'DIP'
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                          }`}
+                        >
+                          {r.studentStatus}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4 font-semibold text-white">{r.c}</td>
                     <td className="py-3 px-4 text-slate-300 max-w-[200px] truncate">{r.u}</td>

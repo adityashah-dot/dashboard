@@ -14,10 +14,7 @@ const CRM_ADMISSIONS_SQL = `
     COALESCE(sf.payment_mode, s.payment_mode, '—') AS "paymentMode",
     COALESCE(sf.subvention_deducted, 0)::float AS "subventionDeducted",
     COALESCE(sf.tds_deducted, 0)::float AS "tdsDeducted",
-    COALESCE(sf.current_status, '—') AS "financeStatus",
-    COALESCE(s.is_clashed, false) AS "isClashed",
-    COALESCE(s.lms_credentials_shared, false) AS "lmsShared",
-    COALESCE(s.classes_started, false) AS "classesStarted",
+    COALESCE(s.lead_status::text, '—') AS "studentStatus",
     to_char(
       COALESCE(s.admission_taken_date, s.created_at) AT TIME ZONE 'Asia/Kolkata',
       'YYYY-MM-DD"T"HH24:MI:SS'

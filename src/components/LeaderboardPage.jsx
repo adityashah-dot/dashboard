@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Flame, Star, Calculator, UserCheck, Target, TrendingUp, Lock, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Flame, Star, Calculator, UserCheck, Target, TrendingUp, Lock, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatINR, formatShortINR, LEVEL_META, normText } from '../data/incentive';
 import { Avatar, MiniProgressRing, Sparkline } from './Charts';
 import { Dropdown } from './Dropdown';
@@ -8,6 +8,15 @@ import { ThreePodium } from './ThreePodium';
 
 const LEVEL_ICONS = ['🌱', '🥉', '🥈', '🥇', '💎'];
 const MY_COUNSELLOR_KEY = 'degreefyd_my_counsellor_v1';
+
+const STUDENT_STATUS_STYLE = {
+  Onboarded: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  Enrolled: 'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/35',
+  Activated: 'bg-[#6366F1]/20 text-[#A5B4FC] border-[#6366F1]/35',
+  DIP: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  Refunded: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+  Cancelled: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+};
 
 const QUICK_FILTERS = [
   { id: 'all', label: 'All' },
@@ -79,9 +88,18 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
     });
   }, [data.rawRows, selectedMe]);
 
-  const myClashedCount = useMemo(() => myRows.filter((r) => r.isClashed).length, [myRows]);
-  const myLmsCount = useMemo(() => myRows.filter((r) => r.lmsShared).length, [myRows]);
-  const myClassesCount = useMemo(() => myRows.filter((r) => r.classesStarted).length, [myRows]);
+  const myStatusCounts = useMemo(() => {
+    let enrolled = 0;
+    let dip = 0;
+    let refunded = 0;
+    for (const r of myRows) {
+      const s = r.studentStatus;
+      if (s === 'Enrolled' || s === 'Onboarded' || s === 'Activated') enrolled++;
+      else if (s === 'DIP') dip++;
+      else if (s === 'Refunded' || s === 'Cancelled') refunded++;
+    }
+    return { enrolled, dip, refunded };
+  }, [myRows]);
 
   const teams = useMemo(() => {
     const set = new Set(data.counsellors.map((c) => c.supervisor));
@@ -248,9 +266,9 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11.5px] font-semibold transition-colors whitespace-nowrap"
               >
                 <span>Status ({myRows.length})</span>
-                {myClashedCount > 0 && (
+                {myStatusCounts.refunded > 0 && (
                   <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold">
-                    {myClashedCount} Clash
+                    {myStatusCounts.refunded} Refund
                   </span>
                 )}
                 {showMyStatus ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -268,34 +286,30 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
         </div>
       )}
 
-      {/* Scoped My Admissions: Clashed & LMS Onboarding Status */}
+      {/* Scoped My Admissions: Student Status */}
       {selectedMe && showMyStatus && (
         <div className="nexora-card p-4 space-y-3 border border-[#22D3EE]/25">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-[14px] font-bold text-white">
-                {selectedMe.name} · Admissions &amp; Onboarding Status
+                {selectedMe.name} · Student Status
               </h3>
               <p className="text-[11.5px] text-slate-400">
-                Live CRM check for lead clash, LMS credentials &amp; class start — no need to ping ops/tech.
+                Live CRM student status (DIP, Enrolled, Onboarded, Activated, Refunded, Cancelled).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span
-                className={`px-2.5 py-1 rounded-full border ${
-                  myClashedCount > 0
-                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
-                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                }`}
-              >
-                {myClashedCount > 0 ? `${myClashedCount} Clashed` : '0 Clashed'}
+              <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Enrolled / Onboarded: {myStatusCounts.enrolled}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-[#22D3EE]/10 text-[#22D3EE] border border-[#22D3EE]/30">
-                LMS Shared: {myLmsCount} / {myRows.length}
+              <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                DIP: {myStatusCounts.dip}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-[#6366F1]/15 text-[#A5B4FC] border border-[#6366F1]/30">
-                Classes Started: {myClassesCount} / {myRows.length}
-              </span>
+              {myStatusCounts.refunded > 0 && (
+                <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">
+                  Refunded / Cancelled: {myStatusCounts.refunded}
+                </span>
+              )}
             </div>
           </div>
 
@@ -305,14 +319,13 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[680px] text-[12px]">
+              <table className="w-full text-left border-collapse min-w-[600px] text-[12px]">
                 <thead>
                   <tr className="border-b border-slate-800 text-[10.5px] uppercase tracking-wider text-slate-400">
                     <th className="py-2 pr-3">Student</th>
                     <th className="py-2 px-3">University</th>
                     <th className="py-2 px-3">Mode</th>
-                    <th className="py-2 px-3">Finance Status</th>
-                    <th className="py-2 pl-3 text-right">Clash &amp; LMS</th>
+                    <th className="py-2 pl-3 text-right">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
@@ -322,60 +335,20 @@ export function LeaderboardPage({ data, user, search, teamFilter, onTeamFilterCh
                         <div className="font-semibold text-white">{r.studentName || r.id}</div>
                         <div className="font-mono text-[10.5px] text-slate-500">{r.id}</div>
                       </td>
-                      <td className="py-2 px-3 text-slate-300 max-w-[200px] truncate">{r.u}</td>
+                      <td className="py-2 px-3 text-slate-300 max-w-[240px] truncate">{r.u}</td>
                       <td className="py-2 px-3">
                         <span className="text-slate-200">{r.paymentMode || 'Self'}</span>
                         <span className="text-slate-500 text-[10.5px]"> · {r.b}</span>
                       </td>
-                      <td className="py-2 px-3">
-                        {(() => {
-                          const raw = String(r.financeStatus || '');
-                          const lower = raw.toLowerCase();
-                          const simple = lower.includes('refund')
-                            ? 'Refunded'
-                            : lower.includes('ready')
-                            ? 'Approved'
-                            : lower.includes('to be')
-                            ? 'Pending'
-                            : raw || '—';
-                          return (
-                            <span
-                              title={raw || undefined}
-                              className={`inline-block px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${
-                                lower.includes('refund')
-                                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                                  : lower.includes('ready')
-                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                                  : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                              }`}
-                            >
-                              {simple}
-                            </span>
-                          );
-                        })()}
-                      </td>
                       <td className="py-2 pl-3 text-right">
-                        <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
-                          {r.isClashed ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
-                              <AlertTriangle className="w-3 h-3" /> Clashed
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                              Clear
-                            </span>
-                          )}
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${
-                              r.lmsShared
-                                ? 'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/30'
-                                : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                            }`}
-                          >
-                            {r.lmsShared ? <CheckCircle2 className="w-3 h-3" /> : null}
-                            {r.lmsShared ? 'LMS Shared' : 'LMS Pending'}
-                          </span>
-                        </div>
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            STUDENT_STATUS_STYLE[r.studentStatus] ||
+                            'bg-slate-800 text-slate-300 border-slate-700'
+                          }`}
+                        >
+                          {r.studentStatus || '—'}
+                        </span>
                       </td>
                     </tr>
                   ))}
